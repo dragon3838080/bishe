@@ -1,0 +1,26 @@
+<view class="container">
+  <view class="header">
+    <text class="page-title">空间预约</text>
+    <text class="page-desc">选择您要预约的空间</text>
+  </view>
+
+  <view class="space-list">
+    <view class="space-item" wx:for="{{spaces}}" wx:key="id" bindtap="selectSpace" data-space="{{item}}">
+      <view class="space-info">
+        <text class="space-name">{{item.name}}</text>
+        <text class="space-desc">{{item.description}}</text>
+        <view class="space-meta">
+          <text class="space-capacity">容量: {{item.capacity}}人</text>
+          <text class="space-status {{item.available ? 'available' : 'unavailable'}}">
+            {{item.available ? '可预约' : '已满'}}
+          </text>
+        </view>
+      </view>
+      <view class="space-arrow">></view>
+    </view>
+  </view>
+
+  <view class="empty-state" wx:if="{{spaces.length === 0}}">
+    <text class="empty-text">暂无可用空间</text>
+  </view>
+</view>

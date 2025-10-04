@@ -1,0 +1,111 @@
+# 校园空间预约系统配置文件
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: campus-reservation-system
+  
+  # 数据库配置
+  datasource:
+    url: jdbc:mysql://localhost:3306/campus_reservation?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL8Dialect
+        format_sql: true
+        use_sql_comments: true
+    open-in-view: false
+  
+  # 缓存配置
+  cache:
+    type: simple
+  
+  # 文件上传配置
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
+  
+  # 国际化配置
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+# 日志配置
+logging:
+  level:
+    com.campus.reservation: INFO
+    org.springframework.security: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/campus-reservation.log
+
+# JWT配置
+jwt:
+  secret: campus-reservation-system-jwt-secret-key-2025
+  expiration: 86400000 # 24小时
+  refresh-expiration: 604800000 # 7天
+
+# 系统配置
+campus:
+  # 预约配置
+  reservation:
+    max-duration: 8 # 最大预约时长（小时）
+    advance-days: 7 # 提前预约天数
+    cancel-hours: 2 # 取消预约最少提前小时数
+  
+  # 签到配置
+  signin:
+    qr-expiration: 300 # 二维码有效期（秒）
+    location-radius: 100 # 签到位置半径（米）
+  
+  # 文件存储配置
+  file:
+    upload-path: /uploads/
+    allowed-types: jpg,jpeg,png,gif,pdf,doc,docx
+    max-size: 10485760 # 10MB
+
+# Swagger文档配置
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+  info:
+    title: 校园空间预约系统API
+    description: 支持微信小程序、Android、iOS多端的校园空间预约管理系统
+    version: 1.0.0
+    contact:
+      name: Campus Team
+      email: campus@example.com
+
+# 管理端点配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized

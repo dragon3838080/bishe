@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>静态QR码签到演示</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .demo-section {
+            margin-bottom: 40px;
+        }
+        .demo-section h2 {
+            color: #333;
+            border-bottom: 2px solid #4caf50;
+            padding-bottom: 10px;
+        }
+        .qr-display {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .qr-item {
+            text-align: center;
+            padding: 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+        .qr-item h3 {
+            margin-top: 0;
+            color: #555;
+        }
+        .qr-code {
+            margin: 15px 0;
+        }
+        .qr-info {
+            font-size: 14px;
+            color: #666;
+            text-align: left;
+            margin-top: 15px;
+        }
+        .flow-step {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .flow-step h4 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        .api-demo {
+            background: #f0f9ff;
+            border: 1px solid #2196f3;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .api-demo h4 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+        .code-block {
+            background: #f4f4f4;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        .highlight {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #856404;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            color: #155724;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #17a2b8;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 静态QR码签到系统演示</h1>
+        <p>这是一个完整的静态物理QR码签到系统，更安全、更实用！</p>
+    </div>
+
+    <div class="container demo-section">
+        <h2>📱 第一步：生成静态QR码</h2>
+        <p>为每个空间生成永久性的物理QR码标签</p>
+        
+        <div class="qr-display">
+            <div class="qr-item">
+                <h3>A101教室</h3>
+                <div class="qr-code">
+                    <canvas id="qr-a101"></canvas>
+                </div>
+                <div class="qr-info">
+                    <strong>位置：</strong>图书馆4楼A101<br>
+                    <strong>空间ID：</strong>1<br>
+                    <strong>用途：</strong>贴在桌子上
+                </div>
+            </div>
+            
+            <div class="qr-item">
+                <h3>A102教室</h3>
+                <div class="qr-code">
+                    <canvas id="qr-a102"></canvas>
+                </div>
+                <div class="qr-info">
+                    <strong>位置：</strong>图书馆4楼A102<br>
+                    <strong>空间ID：</strong>2<br>
+                    <strong>用途：</strong>贴在桌子上
+                </div>
+            </div>
+        </div>
+        
+        <div class="highlight success">
+            <strong>✅ 特点：</strong>
+            <ul>
+                <li>QR码内容永远不变，只包含空间ID</li>
+                <li>可以打印后贴在桌子上，无需更换</li>
+                <li>不包含任何敏感信息或时间限制</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="container demo-section">
+        <h2>🔄 第二步：签到流程</h2>
+        
+        <div class="flow-step">
+            <h4>1. 学生预约空间</h4>
+            <p>学生通过系统预约A101教室，时间为今天14:00-16:00</p>
+        </div>
+        
+        <div class="flow-step">
+            <h4>2. 学生到达现场</h4>
+            <p>学生按时到达A101教室，看到桌上贴着的QR码</p>
+        </div>
+        
+        <div class="flow-step">
+            <h4>3. 登录系统扫码</h4>
+            <p>学生在手机上登录预约系统，点击"扫码签到"按钮</p>
+        </div>
+        
+        <div class="flow-step">
+            <h4>4. 系统验证签到</h4>
+            <p>系统验证：用户身份 + 预约信息 + 空间匹配 + 时间范围</p>
+        </div>
+        
+        <div class="flow-step">
+            <h4>5. 签到成功</h4>
+            <p>验证通过后完成签到，获得信誉分奖励</p>
+        </div>
+    </div>
+
+    <div class="container demo-section">
+        <h2>🔒 第三步：安全验证机制</h2>
+        
+        <div class="api-demo">
+            <h4>API调用示例</h4>
+            <div class="code-block">POST /campus/v1/api/reservations/static-checkin
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...
+
+{
+  "spaceId": 1,
+  "spaceName": "A101教室",
+  "location": "图书馆4楼A101"
+}</div>
+        </div>
+        
+        <div class="highlight info">
+            <strong>🛡️ 安全检查：</strong>
+            <ul>
+                <li><strong>身份验证：</strong>必须在登录状态下扫码</li>
+                <li><strong>预约验证：</strong>检查用户是否有该空间的有效预约</li>
+                <li><strong>时间验证：</strong>只能在预约开始前15分钟到开始后30分钟内签到</li>
+                <li><strong>空间匹配：</strong>扫描的QR码必须与预约的空间一致</li>
+                <li><strong>状态检查：</strong>预约必须是"待使用"状态</li>
+            </ul>
+        </div>
+        
+        <div class="api-demo">
+            <h4>成功响应示例</h4>
+            <div class="code-block">{
+  "success": true,
+  "message": "签到成功",
+  "data": {
+    "message": "签到成功",
+    "spaceName": "A101教室",
+    "spaceLocation": "图书馆4楼A101",
+    "checkInTime": "2025-09-22T14:05:00",
+    "reservationId": 7,
+    "creditScore": 105,
+    "creditRewarded": true,
+    "rewardPoints": 5
+  }
+}</div>
+        </div>
+    </div>
+
+    <div class="container demo-section">
+        <h2>🎯 第四步：实际测试</h2>
+        
+        <div class="highlight warning">
+            <strong>📋 测试步骤：</strong>
+            <ol>
+                <li>访问 <code>http://localhost:5173/reservations</code></li>
+                <li>使用 student001 / 123456 登录</li>
+                <li>查看预约列表，找到待签到的预约</li>
+                <li>点击"扫码签到"按钮</li>
+                <li>用摄像头扫描上面的A101教室QR码</li>
+                <li>系统会自动验证并完成签到</li>
+            </ol>
+        </div>
+        
+        <div class="highlight success">
+            <strong>🎉 优势总结：</strong>
+            <ul>
+                <li><strong>更安全：</strong>必须登录后扫码，防止恶意签到</li>
+                <li><strong>更实用：</strong>QR码永久有效，无需频繁更换</li>
+                <li><strong>更简单：</strong>管理员只需打印一次QR码</li>
+                <li><strong>更可靠：</strong>多重验证确保签到的真实性</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // 生成静态QR码数据
+        function createStaticQRData(spaceId, spaceName, location) {
+            return JSON.stringify({
+                spaceId: spaceId,
+                spaceName: spaceName,
+                location: location,
+                type: 'STATIC_SPACE_QR'
+            });
+        }
+
+        // 生成QR码
+        function generateQRCode(canvasId, data) {
+            QRCode.toCanvas(document.getElementById(canvasId), data, {
+                width: 200,
+                margin: 2,
+                color: {
+                    dark: '#000000',
+                    light: '#ffffff'
+                }
+            });
+        }
+
+        // 页面加载完成后生成QR码
+        window.onload = function() {
+            // A101教室QR码
+            const a101Data = createStaticQRData(1, "A101教室", "图书馆4楼A101");
+            generateQRCode('qr-a101', a101Data);
+            
+            // A102教室QR码
+            const a102Data = createStaticQRData(2, "A102教室", "图书馆4楼A102");
+            generateQRCode('qr-a102', a102Data);
+            
+            console.log('A101 QR码数据:', a101Data);
+            console.log('A102 QR码数据:', a102Data);
+        };
+    </script>
+</body>
+</html>

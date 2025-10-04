@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.qf.dao.SpaceDao">
+
+    <!-- 空间结果映射 -->
+    <resultMap id="SpaceResultMap" type="com.qf.entity.Space">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="name" property="name" jdbcType="VARCHAR"/>
+        <result column="location" property="location" jdbcType="VARCHAR"/>
+        <result column="type" property="type" jdbcType="VARCHAR"/>
+        <result column="capacity" property="capacity" jdbcType="INTEGER"/>
+        <result column="equipment" property="equipment" jdbcType="VARCHAR"/>
+        <result column="description" property="description" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="price_per_hour" property="pricePerHour" jdbcType="DECIMAL"/>
+        <result column="advance_booking_days" property="advanceBookingDays" jdbcType="INTEGER"/>
+        <result column="min_booking_duration" property="minBookingDuration" jdbcType="INTEGER"/>
+        <result column="max_booking_duration" property="maxBookingDuration" jdbcType="INTEGER"/>
+        <result column="open_time" property="openTime" jdbcType="TIME"/>
+        <result column="close_time" property="closeTime" jdbcType="TIME"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 插入空间 -->
+    <insert id="insertSpace" parameterType="com.qf.entity.Space" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_space (
+            name, location, type, capacity, equipment, description, status,
+            price_per_hour, advance_booking_days, min_booking_duration, max_booking_duration,
+            open_time, close_time, created_time, updated_time
+        ) VALUES (
+            #{name}, #{location}, #{type}, #{capacity}, #{equipment}, #{description}, #{status},
+            #{pricePerHour}, #{advanceBookingDays}, #{minBookingDuration}, #{maxBookingDuration},
+            #{openTime}, #{closeTime}, NOW(), NOW()
+        )
+    </insert>
+
+    <!-- 根据空间ID查询空间 -->
+    <select id="selectSpaceById" parameterType="java.lang.Long" resultMap="SpaceResultMap">
+        SELECT * FROM t_space WHERE id = #{id}
+    </select>
+
+    <!-- 查询所有空间列表 -->
+    <select id="selectAllSpaces" resultMap="SpaceResultMap">
+        SELECT * FROM t_space 
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 根据空间类型查询空间列表 -->
+    <select id="selectSpacesByType" parameterType="java.lang.String" resultMap="SpaceResultMap">
+        SELECT * FROM t_space 
+        WHERE type = #{type}
+        ORDER BY name ASC
+    </select>
+
+    <!-- 根据空间状态查询空间列表 -->
+    <select id="selectSpacesByStatus" parameterType="java.lang.String" resultMap="SpaceResultMap">
+        SELECT * FROM t_space 
+        WHERE status = #{status}
+        ORDER BY name ASC
+    </select>
+
+    <!-- 查询可用空间（在指定时间段内未被预约） -->
+    <select id="selectAvailableSpaces" resultMap="SpaceResultMap">
+        SELECT * FROM t_space s
+        WHERE s.status = 'AVAILABLE'
+        <if test="spaceType != null and spaceType != ''">
+            AND s.type = #{spaceType}
+        </if>
+        AND s.id NOT IN (
+            SELECT DISTINCT r.space_id
+            FROM t_reservation r
+            WHERE r.status IN ('PENDING', 'ACTIVE')
+            AND (
+                (r.start_time <![CDATA[<=]]> #{startTime} AND r.end_time > #{startTime})
+                OR (r.start_time <![CDATA[<]]> #{endTime} AND r.end_time <![CDATA[>=]]> #{endTime})
+                OR (r.start_time <![CDATA[>=]]> #{startTime} AND r.end_time <![CDATA[<=]]> #{endTime})
+            )
+        )
+        ORDER BY s.name ASC
+    </select>
+
+    <!-- 分页查询空间列表 -->
+    <select id="selectSpacesByPage" resultMap="SpaceResultMap">
+        SELECT * FROM t_space
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (name LIKE CONCAT('%', #{keyword}, '%') 
+                     OR location LIKE CONCAT('%', #{keyword}, '%')
+                     OR description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="type != null and type != ''">
+                AND type = #{type}
+            </if>
+        </where>
+        ORDER BY created_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 更新空间信息 -->
+    <update id="updateSpace" parameterType="com.qf.entity.Space">
+        UPDATE t_space 
+        SET 
+            <if test="name != null">name = #{name},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="capacity != null">capacity = #{capacity},</if>
+            <if test="equipment != null">equipment = #{equipment},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="pricePerHour != null">price_per_hour = #{pricePerHour},</if>
+            <if test="advanceBookingDays != null">advance_booking_days = #{advanceBookingDays},</if>
+            <if test="minBookingDuration != null">min_booking_duration = #{minBookingDuration},</if>
+            <if test="maxBookingDuration != null">max_booking_duration = #{maxBookingDuration},</if>
+            <if test="openTime != null">open_time = #{openTime},</if>
+            <if test="closeTime != null">close_time = #{closeTime},</if>
+            updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新空间状态 -->
+    <update id="updateSpaceStatus">
+        UPDATE t_space 
+        SET status = #{status}, updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除空间 -->
+    <delete id="deleteSpace" parameterType="java.lang.Long">
+        DELETE FROM t_space WHERE id = #{id}
+    </delete>
+
+    <!-- 统计空间总数 -->
+    <select id="countSpaces" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM t_space
+    </select>
+
+    <!-- 根据位置搜索空间 -->
+    <select id="selectSpacesByLocation" parameterType="java.lang.String" resultMap="SpaceResultMap">
+        SELECT * FROM t_space 
+        WHERE location LIKE CONCAT('%', #{location}, '%')
+        ORDER BY name ASC
+    </select>
+
+    <!-- 查询热门空间（预约次数最多） -->
+    <select id="selectPopularSpaces" resultMap="SpaceResultMap">
+        SELECT s.*, COUNT(r.id) as reservation_count
+        FROM t_space s
+        LEFT JOIN t_reservation r ON s.id = r.space_id
+        WHERE r.status IN ('COMPLETED', 'ACTIVE')
+        GROUP BY s.id
+        ORDER BY reservation_count DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

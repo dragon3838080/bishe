@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.qf.dao.ReservationDao">
+
+    <!-- 预约结果映射 -->
+    <resultMap id="ReservationResultMap" type="com.qf.entity.Reservation">
+        <id column="id" property="id" jdbcType="BIGINT"/>
+        <result column="user_id" property="userId" jdbcType="BIGINT"/>
+        <result column="space_id" property="spaceId" jdbcType="BIGINT"/>
+        <result column="start_time" property="startTime" jdbcType="TIMESTAMP"/>
+        <result column="end_time" property="endTime" jdbcType="TIMESTAMP"/>
+        <result column="check_in_time" property="checkInTime" jdbcType="TIMESTAMP"/>
+        <result column="check_out_time" property="checkOutTime" jdbcType="TIMESTAMP"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="purpose" property="purpose" jdbcType="VARCHAR"/>
+        <result column="participants_count" property="participantsCount" jdbcType="INTEGER"/>
+        <result column="total_fee" property="totalFee" jdbcType="DECIMAL"/>
+        <result column="remark" property="remark" jdbcType="VARCHAR"/>
+        <result column="created_time" property="createdTime" jdbcType="TIMESTAMP"/>
+        <result column="updated_time" property="updatedTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <!-- 预约详情结果映射（包含用户和空间信息） -->
+    <resultMap id="ReservationDetailResultMap" type="com.qf.entity.Reservation" extends="ReservationResultMap">
+        <association property="user" javaType="com.qf.entity.User">
+            <id column="user_id" property="id"/>
+            <result column="username" property="username"/>
+            <result column="real_name" property="realName"/>
+            <result column="credit_score" property="creditScore"/>
+        </association>
+        <association property="space" javaType="com.qf.entity.Space">
+            <id column="space_id" property="id"/>
+            <result column="space_name" property="name"/>
+            <result column="location" property="location"/>
+            <result column="space_type" property="type"/>
+            <result column="capacity" property="capacity"/>
+        </association>
+    </resultMap>
+
+    <!-- 插入预约 -->
+    <insert id="insertReservation" parameterType="com.qf.entity.Reservation" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO t_reservation (
+            user_id, space_id, start_time, end_time, status, purpose,
+            participants_count, total_fee, remark, created_time, updated_time
+        ) VALUES (
+            #{userId}, #{spaceId}, #{startTime}, #{endTime}, #{status}, #{purpose},
+            #{participantsCount}, #{totalFee}, #{remark}, NOW(), NOW()
+        )
+    </insert>
+
+    <!-- 根据预约ID查询预约详情 -->
+    <select id="selectReservationById" parameterType="java.lang.Long" resultMap="ReservationResultMap">
+        SELECT * FROM t_reservation WHERE id = #{id}
+    </select>
+
+    <!-- 查询用户的预约列表 -->
+    <select id="selectReservationsByUserId" resultMap="ReservationResultMap">
+        SELECT * FROM t_reservation 
+        WHERE user_id = #{userId}
+        <if test="status != null and status != ''">
+            AND status = #{status}
+        </if>
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 查询空间的预约列表 -->
+    <select id="selectReservationsBySpaceId" resultMap="ReservationResultMap">
+        SELECT * FROM t_reservation 
+        WHERE space_id = #{spaceId}
+        <if test="startTime != null">
+            AND start_time <![CDATA[>=]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND end_time <![CDATA[<=]]> #{endTime}
+        </if>
+        ORDER BY start_time ASC
+    </select>
+
+    <!-- 检查时间段冲突的预约 -->
+    <select id="selectConflictingReservations" resultMap="ReservationResultMap">
+        SELECT * FROM t_reservation 
+        WHERE space_id = #{spaceId}
+        AND status IN ('PENDING', 'ACTIVE')
+        <if test="excludeId != null">
+            AND id != #{excludeId}
+        </if>
+        AND (
+            (start_time <![CDATA[<=]]> #{startTime} AND end_time > #{startTime})
+            OR (start_time <![CDATA[<]]> #{endTime} AND end_time <![CDATA[>=]]> #{endTime})
+            OR (start_time <![CDATA[>=]]> #{startTime} AND end_time <![CDATA[<=]]> #{endTime})
+        )
+    </select>
+
+    <!-- 分页查询所有预约 -->
+    <select id="selectReservationsByPage" resultMap="ReservationResultMap">
+        SELECT * FROM t_reservation
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY created_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 更新预约信息 -->
+    <update id="updateReservation" parameterType="com.qf.entity.Reservation">
+        UPDATE t_reservation 
+        SET 
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="purpose != null">purpose = #{purpose},</if>
+            <if test="participantsCount != null">participants_count = #{participantsCount},</if>
+            <if test="totalFee != null">total_fee = #{totalFee},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="checkInTime != null">check_in_time = #{checkInTime},</if>
+            <if test="checkOutTime != null">check_out_time = #{checkOutTime},</if>
+            updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 更新预约状态 -->
+    <update id="updateReservationStatus">
+        UPDATE t_reservation 
+        SET status = #{status}, updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 签到 -->
+    <update id="updateCheckInTime">
+        UPDATE t_reservation 
+        SET check_in_time = #{checkInTime}, status = 'ACTIVE', updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 签退 -->
+    <update id="updateCheckOutTime">
+        UPDATE t_reservation 
+        SET check_out_time = #{checkOutTime}, status = 'COMPLETED', updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 取消预约 -->
+    <update id="cancelReservation">
+        UPDATE t_reservation 
+        SET status = 'CANCELLED', updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除预约 -->
+    <delete id="deleteReservation" parameterType="java.lang.Long">
+        DELETE FROM t_reservation WHERE id = #{id}
+    </delete>
+
+    <!-- 统计预约总数 -->
+    <select id="countReservations" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM t_reservation
+    </select>
+
+    <!-- 统计用户预约次数 -->
+    <select id="countUserReservations" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM t_reservation 
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 查询即将开始的预约（用于提醒） -->
+    <select id="selectUpcomingReservations" resultMap="ReservationResultMap">
+        SELECT * FROM t_reservation 
+        WHERE status = 'PENDING'
+        AND start_time BETWEEN NOW() AND DATE_ADD(NOW(), INTERVAL #{minutes} MINUTE)
+        ORDER BY start_time ASC
+    </select>
+
+    <!-- 查询逾期未签到的预约 -->
+    <select id="selectOverdueReservations" resultMap="ReservationResultMap">
+        SELECT * FROM t_reservation 
+        WHERE status = 'PENDING'
+        AND start_time <![CDATA[<]]> DATE_SUB(NOW(), INTERVAL #{minutes} MINUTE)
+        ORDER BY start_time ASC
+    </select>
+
+    <!-- 查询预约详情（包含用户和空间信息） -->
+    <select id="selectReservationWithDetails" resultMap="ReservationDetailResultMap">
+        SELECT 
+            r.*,
+            u.username, u.real_name, u.credit_score,
+            s.name as space_name, s.location, s.type as space_type, s.capacity
+        FROM t_reservation r
+        LEFT JOIN t_user u ON r.user_id = u.id
+        LEFT JOIN t_space s ON r.space_id = s.id
+        WHERE r.id = #{id}
+    </select>
+
+    <!-- 查询用户预约历史统计 -->
+    <select id="selectUserReservationHistory" resultMap="ReservationResultMap">
+        SELECT * FROM t_reservation 
+        WHERE user_id = #{userId}
+        ORDER BY created_time DESC
+    </select>
+
+</mapper>

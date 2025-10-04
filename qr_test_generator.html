@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>静态QR码生成器 - 测试用</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f7fa;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .qr-result {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px dashed #dee2e6;
+        }
+        
+        .qr-code {
+            margin: 20px 0;
+        }
+        
+        .qr-content {
+            background: #e9ecef;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: monospace;
+            word-break: break-all;
+            margin-top: 15px;
+        }
+        
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .preset-btn {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            padding: 10px 15px;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .instructions {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .instructions h3 {
+            color: #0c5460;
+            margin-top: 0;
+        }
+        
+        .instructions ol {
+            color: #0c5460;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 静态QR码生成器</h1>
+        
+        <div class="instructions">
+            <h3>📋 使用说明</h3>
+            <ol>
+                <li>选择预设空间或手动输入空间信息</li>
+                <li>点击"生成QR码"按钮</li>
+                <li>用手机微信扫描生成的QR码，复制内容</li>
+                <li>在校园预约系统中登录学生账号</li>
+                <li>进入"我的预约"页面，点击"扫码签到"</li>
+                <li>允许摄像头权限，扫描生成的QR码</li>
+                <li>查看签到成功结果！</li>
+            </ol>
+        </div>
+        
+        <div class="preset-buttons">
+            <button class="preset-btn" onclick="setPreset('A102', 'A102教室', '图书馆4楼')">A102教室</button>
+            <button class="preset-btn" onclick="setPreset('B201', 'B201会议室', '行政楼2楼')">B201会议室</button>
+            <button class="preset-btn" onclick="setPreset('C301', 'C301实验室', '实验楼3楼')">C301实验室</button>
+            <button class="preset-btn" onclick="setPreset('LIB-4F-108', '108号座位', '图书馆4楼')">图书馆座位</button>
+        </div>
+        
+        <div class="form-group">
+            <label for="spaceId">空间ID:</label>
+            <input type="text" id="spaceId" value="A102" placeholder="例如: A102">
+        </div>
+        
+        <div class="form-group">
+            <label for="spaceName">空间名称:</label>
+            <input type="text" id="spaceName" value="A102教室" placeholder="例如: A102教室">
+        </div>
+        
+        <div class="form-group">
+            <label for="location">位置:</label>
+            <input type="text" id="location" value="图书馆4楼" placeholder="例如: 图书馆4楼">
+        </div>
+        
+        <button onclick="generateQR()">🎯 生成静态QR码</button>
+        
+        <div id="qrResult" class="qr-result" style="display: none;">
+            <h3>✅ QR码生成成功！</h3>
+            <div id="qrCode" class="qr-code"></div>
+            <p><strong>QR码内容:</strong></p>
+            <div id="qrContent" class="qr-content"></div>
+            <p style="color: #666; margin-top: 15px;">
+                📱 用微信扫描此QR码，然后在校园预约系统中进行扫码签到测试
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function setPreset(spaceId, spaceName, location) {
+            document.getElementById('spaceId').value = spaceId;
+            document.getElementById('spaceName').value = spaceName;
+            document.getElementById('location').value = location;
+        }
+        
+        function generateQR() {
+            const spaceId = document.getElementById('spaceId').value.trim();
+            const spaceName = document.getElementById('spaceName').value.trim();
+            const location = document.getElementById('location').value.trim();
+            
+            if (!spaceId || !spaceName || !location) {
+                alert('请填写所有字段！');
+                return;
+            }
+            
+            // 生成静态QR码内容（与后端解析格式一致）
+            const qrContent = `CAMPUS_SPACE_QR|spaceId=${spaceId}|spaceName=${spaceName}|location=${location}`;
+            
+            // 清空之前的QR码
+            document.getElementById('qrCode').innerHTML = '';
+            
+            // 生成QR码
+            QRCode.toCanvas(document.getElementById('qrCode'), qrContent, {
+                width: 256,
+                height: 256,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            }, function (error) {
+                if (error) {
+                    console.error('QR码生成失败:', error);
+                    alert('QR码生成失败: ' + error.message);
+                } else {
+                    console.log('QR码生成成功!');
+                    document.getElementById('qrContent').textContent = qrContent;
+                    document.getElementById('qrResult').style.display = 'block';
+                    
+                    // 滚动到结果区域
+                    document.getElementById('qrResult').scrollIntoView({ 
+                        behavior: 'smooth' 
+                    });
+                }
+            });
+        }
+        
+        // 页面加载时自动生成默认QR码
+        window.onload = function() {
+            generateQR();
+        };
+    </script>
+</body>
+</html>
